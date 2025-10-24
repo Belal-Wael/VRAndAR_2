@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VR - الأخدود (صور محلية)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/pannellum@2.5.6/build/pannellum.css"
+    />
+    <style>
+      body,
+      html {
+        margin: 0;
+        height: 100%;
+        font-family: Cairo, system-ui, -apple-system, Segoe UI, Roboto;
+        background: #000;
+      }
+      #viewer {
+        position: absolute;
+        inset: 0 0 80px 0;
+        background: #000;
+      }
+      .controls {
+        position: fixed;
+        inset: auto 0 0 0;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        background: linear-gradient(135deg, #0d1326, #152347);
+        color: #fff;
+        z-index: 5;
+      }
+      .btn {
+        padding: 10px 15px;
+        border-radius: 10px;
+        border: 1px solid #2a3550;
+        background: #0b1228;
+        color: #fff;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+      .btn:hover {
+        background: #131f3f;
+        transform: translateY(-2px);
+      }
+      .badge {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        background: rgba(0, 0, 0, 0.8);
+        color: #fff;
+        padding: 8px 12px;
+        border-radius: 15px;
+        font-weight: 600;
+        z-index: 6;
+        backdrop-filter: blur(10px);
+      }
+      .nav-buttons {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+      }
+      .nav-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.7);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        color: #fff;
+        font-size: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        margin: 10px;
+      }
+      .nav-btn:hover {
+        background: rgba(0, 0, 0, 0.9);
+        border-color: rgba(255, 255, 255, 0.6);
+        transform: scale(1.1);
+      }
+      .nav-prev {
+        left: 20px;
+      }
+      .nav-next {
+        right: 20px;
+      }
+      .loading {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        border-radius: 15px;
+        z-index: 20;
+        text-align: center;
+        backdrop-filter: blur(10px);
+      }
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.65);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 30;
+      }
+      .modal {
+        width: min(720px, 90vw);
+        max-height: 80vh;
+        overflow: auto;
+        background: #0b1228;
+        color: #fff;
+        border: 1px solid #2a3550;
+        border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      }
+      .modal-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid #223055;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .modal-body {
+        padding: 16px 18px 22px;
+        line-height: 1.9;
+        font-size: 15px;
+        color: #dfe6ff;
+      }
+      .modal-close {
+        cursor: pointer;
+        border: 1px solid #2a3550;
+        background: #101a38;
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="viewer"></div>
+    <div class="loading" id="loading">جاري تحميل الصور...</div>
+    <div class="badge">الأخدود — <span id="dest">المدخل الرئيسي</span></div>
+    
+    <div class="nav-buttons">
+      <button class="nav-btn nav-prev" id="prevBtn">‹</button>
+      <button class="nav-btn nav-next" id="nextBtn">›</button>
+    </div>
+    
+    <div class="controls">
+      <button class="btn" id="back">رجوع</button>
+      <button class="btn" id="fs">ملء الشاشة</button>
+      <button class="btn" id="info">معلومات</button>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="modal-backdrop" id="infoBackdrop">
+      <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <div id="modalTitle">—</div>
+          <button class="modal-close" id="modalClose">إغلاق</button>
+        </div>
+        <div class="modal-body" id="modalBody">—</div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/pannellum@2.5.6/build/pannellum.js"></script>
+    <script>
+      (function () {
+        const viewerEl = document.getElementById("viewer");
+        const loadingEl = document.getElementById("loading");
+        const destEl = document.getElementById("dest");
+        let viewer;
+        let currentIndex = 0;
+        let maxTextureSize = 8192; // سيتم تحديثها من WebGL إذا أمكن
+
+        // احصل على الحد الأقصى لنسيج WebGL من الجهاز
+        function detectMaxTextureSize() {
+          try {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            if (gl) {
+              const lim = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+              if (typeof lim === 'number' && lim > 0) {
+                maxTextureSize = Math.min(16384, lim); // سقف معقول
+              }
+            }
+          } catch (_) {}
+        }
+        detectMaxTextureSize();
+
+        // قائمة الصور مع أسماء المناطق
+        const images = [
+          { id: "0", name: "مدخل الحصن من الجهة الغربية", url: "../../public/assets/alokhdood/1.jpg", infoTitle: "البوابة الغربية", infoText: "مع السور الغربي للحصن" },
+          { id: "1", name: "البوابة الغربية", url: "../../public/assets/alokhdood/2.jpg", infoTitle: "مدخل الحصن من الجهة الغربية", infoText: "مدخل الحصن من الداخل من الجهة الغربية" },
+          { id: "2", name: "مدخل الحصن من الجهة الغربية", url: "../../public/assets/alokhdood/3.jpg", infoTitle: "الممر من الجهة الغربية", infoText: "بداية الممر من الجهة الغربية الممتد من غرب الحصن إلى الشرق" },
+          { id: "3", name: "أساسات المباني 1", url: "../../public/assets/alokhdood/4.jpg", infoTitle: "أساسات المباني 1", infoText: "أساسات المباني وطريقة بنائها من الأحجار الضخمة المشذبة بارتفاعات تتراوح بين 2-4 أمتار ويمثل الحصن الفترة الرئيسية للاستيطان في الأخدود التي ربما بدأت قبل 600 ق.م واستمرت حتى نهاية القرن الثالث الميلادي، وهو الممر الرئسي لمدنية الاخدود" },
+          { id: "4", name: "أساسات المباني 2", url: "../../public/assets/alokhdood/5.jpg", infoTitle: "أساسات المباني 2", infoText: "أساسات بعض المباني داخل الحصن وطريقة بنائها من الأحجار الضخمة المشذبة" },
+          { id: "5", name: "أساسات المباني 2", url: "../../public/assets/alokhdood/6.jpg", infoTitle: "الممر الرئيسي الممتد من الغرب حصن إلى الشرق", infoText: "منتصف الممر الرئيسي الممتد من الغرب حصن إلى الشرق وطريقة توزيع المباني عليه" },
+          { id: "6", name: "الممر الرئيسي من الغرب حصن إلى الشرق", url: "../../public/assets/alokhdood/7.jpg", infoTitle: "المباني على الممر الرئيسي", infoText: "توزيع المباني على الممر الرئيسي والممرات الفرعية منه" },
+          { id: "7", name: "المباني على الممر الرئيسي", url: "../../public/assets/alokhdood/8.jpg", infoTitle: "بعض المباني من داخل الحصن", infoText: "بعض المباني من داخل الحصن ويظهر على جدار احدى المباني رسم الكف (يد) التي تدل على السلام" },
+          { id: "8", name: "احدى المباني المهمة 2", url: "../../public/assets/alokhdood/9.jpg", infoTitle: "احدى المباني المهمة 1", infoText: "جدار احدى المباني وعليه كتابات بالخط المسند الجنوبي ورسومات حيوانية مثل الحصنان" },
+          { id: "9", name: "احدى المباني المهمة 1", url: "../../public/assets/alokhdood/10.jpg", infoTitle: "احدى المباني المهمة 2", infoText: "احدى المباني المهمة داخل الحصن وعلى جدارة المطل على الممر الرئيسي رسم ثعابين وحصان" },
+          { id: "10", name: "احدى المباني المهمة 2", url: "../../public/assets/alokhdood/11.jpg", infoTitle: "احدى المباني المهمة 3", infoText: "احدى المباني المهمة داخل الحصن وعلى جدارة المطل على الممر الرئيسي رسم ثعابين" },
+          { id: "11", name: "المباني على الممر الرئيسي", url: "../../public/assets/alokhdood/12.jpg", infoTitle: "الممر الرئيسي من الغرب حصن إلى الشرق", infoText: "منتصف الممر الرئيسي الممتد من الغرب حصن إلى الشرق وطريقة توزيع المباني عليه" },
+          { id: "12", name: "احدى المباني المهمة 3", url: "../../public/assets/alokhdood/13.jpg", infoTitle: "احدى الممرات الفرعية", infoText: "احدى الممرات الفرعية التي تتوزع من الممر الرئيسي" },
+          { id: "13", name: "احدى الممرات الفرعية", url: "../../public/assets/alokhdood/14.jpg", infoTitle: "ساحة مكشوفة", infoText: "ساحة مكشوفة داخل الحصن وعملية توزيع المباني عليها وجود احواض امام احدى المباني" },
+          { id: "14", name: "ساحة مكشوفة", url: "../../public/assets/alokhdood/15.jpg", infoTitle: "الأحواض", infoText: "احواض امام احدى المباني على احدى هذه الاحواض نقس بالخط المسند" }
+        ];
+
+        // تحميل صورة وقياس أبعادها
+        function loadImage(url, timeoutMs = 8000) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            let done = false;
+            const tid = setTimeout(() => { if (!done) { done = true; reject(new Error('timeout')); } }, timeoutMs);
+            img.onload = () => { if (!done) { done = true; clearTimeout(tid); resolve(img); } };
+            img.onerror = () => { if (!done) { done = true; clearTimeout(tid); reject(new Error('load_error')); } };
+            img.src = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+          });
+        }
+
+        // تطبيع صورة إلى نسبة 2:1 وتقليل الحجم إذا تجاوز حد WebGL، وإرجاع Data URL
+        async function normalizeImageToPanorama(url) {
+          try {
+            const img = await loadImage(url);
+            const originalWidth = img.naturalWidth || img.width;
+            const originalHeight = img.naturalHeight || img.height;
+
+            // ملاحظات عن المعالجة لعرضها عند الحاجة
+            const notes = [];
+
+            // الهدف: نسبة 2:1 وعدم تجاوز maxTextureSize
+            // احسب عرض/ارتفاع الهدف
+            let targetWidth = originalWidth;
+            let targetHeight = originalHeight;
+
+            // قلّص إذا تجاوز أي بعد حد WebGL
+            const tooWide = targetWidth > maxTextureSize;
+            const tooTall = targetHeight > maxTextureSize;
+            if (tooWide || tooTall) {
+              const scale = Math.min(maxTextureSize / targetWidth, maxTextureSize / targetHeight);
+              targetWidth = Math.floor(targetWidth * scale);
+              targetHeight = Math.floor(targetHeight * scale);
+              notes.push(`تقليص لحجم آمن ${targetWidth}x${targetHeight}`);
+            }
+
+            // إن لم تكن نسبة 2:1 سنقوم بإنشاء لوحة 2:1 مع توسيط الصورة (letterbox)
+            const aspect = targetWidth / targetHeight;
+            const isNearly2to1 = Math.abs(aspect - 2) < 0.05;
+
+            let canvasWidth, canvasHeight;
+            if (isNearly2to1) {
+              // اجعلها أقرب رقم زوجي لتجنّب مشكلات طفيفة
+              canvasWidth = targetWidth & ~1;
+              canvasHeight = Math.floor(canvasWidth / 2);
+              if (canvasHeight > targetHeight) {
+                canvasHeight = targetHeight & ~1;
+                canvasWidth = canvasHeight * 2;
+              }
+            } else {
+              // اختر عرضاً آمناً، وارتفاعه نصف العرض لضمان 2:1
+              canvasWidth = Math.min(maxTextureSize, Math.max(1024, Math.floor(targetWidth / 2) * 2));
+              canvasHeight = Math.floor(canvasWidth / 2);
+              notes.push('تحويل لنسبة 2:1 مع أشرطة سوداء');
+            }
+
+            // حضّر canvas بنسب 2:1
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('no_context');
+
+            // خلفية سوداء في حال letterbox
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+            // احسب مستطيل الرسم للحفاظ على النسبة دون قص كبير
+            const scaleToFit = Math.min(canvasWidth / originalWidth, canvasHeight / originalHeight);
+            const drawW = Math.floor(originalWidth * scaleToFit);
+            const drawH = Math.floor(originalHeight * scaleToFit);
+            const dx = Math.floor((canvasWidth - drawW) / 2);
+            const dy = Math.floor((canvasHeight - drawH) / 2);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, dx, dy, drawW, drawH);
+
+            // صدّر JPEG متوسط/عالي الجودة
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            return { ok: true, url: dataUrl, note: notes.join(' | '), w: canvasWidth, h: canvasHeight };
+          } catch (e) {
+            return { ok: false, reason: String(e && e.message || e) };
+          }
+        }
+
+        // فحص وتطبيع الصور: تأكيد التحميل + تطبيع لنسبة 2:1 والحجم الآمن
+        async function preflightFilter(imageList) {
+          loadingEl.textContent = "فحص الصور وتطبيعها (قد يستغرق ثوانٍ)...";
+          const processed = [];
+          for (const item of imageList) {
+            // 1) تأكد أن الصورة قابلة للتحميل
+            let loadOk = false;
+            try { await loadImage(item.url, 8000); loadOk = true; } catch (_) { loadOk = false; }
+            if (!loadOk) {
+              console.warn("صورة غير متاحة وتمّ تخطيها:", item.url);
+              continue;
+            }
+
+            // 2) طبّع إلى نسبة 2:1 وحجم آمن
+            const norm = await normalizeImageToPanorama(item.url);
+            if (!norm.ok) {
+              console.warn("فشل تطبيع الصورة وتمّ تخطيها:", item.url, norm.reason);
+              continue;
+            }
+
+            processed.push({ ...item, urlProcessed: norm.url, normNote: norm.note, w: norm.w, h: norm.h });
+          }
+          return processed;
+        }
+
+        function init(availableImages) {
+          if (!availableImages.length) {
+            loadingEl.textContent = "لا توجد صور صالحة للعرض";
+            return;
+          }
+
+          // أعِد ترقيم المشاهد من 0..n-1 لضمان الاتساق
+          const imagesList = availableImages.map((img, idx) => ({ ...img, id: String(idx) }));
+          const scenes = {};
+          imagesList.forEach((img) => {
+            scenes[img.id] = {
+              type: "equirectangular",
+              // استخدم النسخة المطبّعة (Data URL) لتجنّب FileReader وCORS
+              panorama: img.urlProcessed || img.url,
+              autoLoad: true,
+              sceneFadeDuration: 900,
+              hotSpots: []
+            };
+          });
+
+          const config = {
+            default: {
+              firstScene: "0",
+              autoLoad: true,
+              sceneFadeDuration: 900,
+              showControls: true,
+              showFullscreenCtrl: true,
+              showZoomCtrl: true,
+              doubleClickZoom: true,
+              keyboardZoom: true,
+              mouseZoom: true,
+              touchZoom: true,
+              compass: true
+            },
+            scenes
+          };
+
+          viewer = pannellum.viewer("viewer", config);
+          currentIndex = 0;
+
+          function updateTitle() {
+            if (!destEl) return;
+            const item = imagesList[currentIndex];
+            if (!item) return;
+            const note = item.normNote ? ` — (${item.normNote} ${item.w ? `| ${item.w}x${item.h}` : ''})` : '';
+            destEl.textContent = item.name + note;
+          }
+
+          function goTo(index) {
+            if (index < 0 || index >= imagesList.length) return;
+            currentIndex = index;
+            viewer.loadScene(String(currentIndex));
+            updateTitle();
+          }
+
+          function nextImage() { goTo((currentIndex + 1) % imagesList.length); }
+          function prevImage() { goTo((currentIndex - 1 + imagesList.length) % imagesList.length); }
+
+          // ربط الأزرار ولوحة المفاتيح
+          document.getElementById("nextBtn").onclick = nextImage;
+          document.getElementById("prevBtn").onclick = prevImage;
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === " ") nextImage();
+            if (e.key === "ArrowLeft") prevImage();
+          });
+
+          // عند حدوث خطأ أثناء تحميل مشهد، تخطَّ المشهد تلقائياً مع رجوع لآخر سليم عند الحاجة
+          let lastGoodIndex = 0;
+          viewer.on('load', () => { lastGoodIndex = currentIndex; });
+          viewer.on('error', () => {
+            const bad = currentIndex;
+            console.warn('تخطّي مشهد معطوب:', imagesList[bad]?.urlProcessed || imagesList[bad]?.url);
+            // جرّب التالي أولاً
+            const tryNext = (bad + 1) % imagesList.length;
+            if (tryNext !== bad) {
+              goTo(tryNext);
+              return;
+            }
+            // إن لم ينجح، ارجع لآخر سليم
+            if (lastGoodIndex !== bad) {
+              goTo(lastGoodIndex);
+            }
+          });
+
+          viewer.on("load", () => {
+            loadingEl.style.display = "none";
+            updateTitle();
+          });
+        }
+
+        // تشغيل مع فحص مسبق للصور
+        (async function bootstrap() {
+          try {
+            const okImages = await preflightFilter(images);
+            init(okImages);
+          } catch (e) {
+            console.error(e);
+            loadingEl.textContent = "حدث خطأ أثناء التحضير";
+          }
+        })();
+
+        document.getElementById("fs").addEventListener("click", () => {
+          try { viewer.toggleFullscreen(); } catch (_) {}
+        });
+        // معلومات: افتح مودال بالمحتوى الحالي
+        const infoBtn = document.getElementById("info");
+        const backdrop = document.getElementById("infoBackdrop");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalBody = document.getElementById("modalBody");
+        const modalClose = document.getElementById("modalClose");
+        function openInfo() {
+          try {
+            const item = (function(){
+              // ابحث باستخدام currentIndex بعد إعادة الترقيم
+              // أثناء العرض، scenes تستخدم الفهرس، فنعتمد عليه مباشرة
+              // سنعرض العنصر بحسب ترتيبه الحالي في الصور المجهزة إن وُجد، وإلا من القائمة الأصلية
+              return null;
+            })();
+          } catch (_) {}
+          // نستخدم الاسم والنص من images حسب الفهرس الحالي مباشرة
+          const list = images; // قبل التطبيع؛ الأسماء والتعريف هنا
+          const safeIdx = Math.max(0, Math.min(list.length - 1, currentIndex));
+          const it = list[safeIdx] || { name: '', infoTitle: '', infoText: '' };
+          modalTitle.textContent = it.infoTitle || it.name || 'معلومات';
+          modalBody.textContent = it.infoText || '';
+          backdrop.style.display = 'flex';
+        }
+        function closeInfo() { backdrop.style.display = 'none'; }
+        infoBtn.addEventListener('click', openInfo);
+        backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeInfo(); });
+        modalClose.addEventListener('click', closeInfo);
+        document.getElementById("back").addEventListener("click", () => {
+          window.location.href = "./index.html";
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8"/>
+  <title>AR - نموذج Burger مع ماركر</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js/aframe/build/aframe-ar.min.js"></script>
+  <style>body,html{margin:0;overflow:hidden}</style>
+</head>
+<body>
+  <a-scene
+    embedded
+    vr-mode-ui="enabled: false"
+    renderer="colorManagement: true; physicallyCorrectLights: true"
+    arjs="sourceType: webcam; debugUIEnabled: true;">
+    
+    <a-assets>
+      <a-asset-item id="burger" src="../../public/assets/Burger.glb"></a-asset-item>
+    </a-assets>
+    
+    <!-- ماركر افتراضي (hiro) -->
+    <a-marker id="marker-hiro" preset="hiro">
+      <!-- إضاءة للمشهد -->
+      <a-entity light="type: ambient; intensity: 0.8"></a-entity>
+      <a-entity light="type: directional; intensity: 0.8" position="1 1 0"></a-entity>
+
+      <!-- موديل 3D Burger -->
+      <a-entity
+        gltf-model="#burger"
+        animation-mixer
+        scale="0.2 0.2 0.2"
+        rotation="0 180 0"
+        position="0 0 0">
+      </a-entity>
+    </a-marker>
+
+    <!-- ماركر مخصص بصورة الأجندة (ضع الملف agenda.patt في public/assets) -->
+    <a-marker id="marker-agenda" type="pattern" url="../../public/assets/pattern-WhatsApp%20Image%202025-09-24%20at%2012.20.38%20PM.patt">
+      <a-entity light="type: ambient; intensity: 0.8"></a-entity>
+      <a-entity light="type: directional; intensity: 0.8" position="1 1 0"></a-entity>
+      <!-- عنصر بسيط لتأكيد الرصد حتى لو الموديل ما ظهرش -->
+      <a-box color="#E53935" depth="0.2" height="0.2" width="0.2" position="0 0.1 0"></a-box>
+      <a-entity
+        gltf-model="#burger"
+        animation-mixer
+        scale="0.2 0.2 0.2"
+        rotation="0 180 0"
+        position="0 0 0">
+      </a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+  
+  <div id="status" style="position:fixed;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;padding:6px 10px;border-radius:6px;font-family:sans-serif;font-size:12px;z-index:10;">Markers (Hiro/Agenda): none</div>
+  <div style="position:fixed;right:10px;bottom:10px;display:flex;gap:8px;z-index:11;font-family:sans-serif;">
+    <button id="toggle-fallback" style="background:#1976D2;color:#fff;border:none;border-radius:6px;padding:8px 10px;cursor:pointer;">اظهار بدون ماركر</button>
+    <a href="https://upload.wikimedia.org/wikipedia/commons/3/3a/Hiro_marker_ARjs.png" target="_blank" rel="noopener" style="background:#424242;color:#fff;text-decoration:none;border-radius:6px;padding:8px 10px;">فتح ماركر Hiro</a>
+  </div>
+  <script>
+    // كيان احتياطي يظهر بدون أي ماركر لتأكيد أن النموذج يعمل
+    (function(){
+      var scene = document.querySelector('a-scene');
+      // نموذج احتياطي أمام الكاميرا
+      var fallback = document.createElement('a-entity');
+      fallback.setAttribute('id', 'fallback-entity');
+      fallback.setAttribute('gltf-model', '#burger');
+      fallback.setAttribute('scale', '0.16 0.16 0.16');
+      fallback.setAttribute('rotation', '0 180 0');
+      fallback.setAttribute('position', '0 -0.05 -1.2');
+      fallback.setAttribute('visible', 'false');
+      scene.appendChild(fallback);
+
+      // إضاءة مرافقة للوضع الاحتياطي
+      var fallbackLights = document.createElement('a-entity');
+      fallbackLights.setAttribute('id', 'fallback-lights');
+      fallbackLights.innerHTML = '\n        <a-entity light="type: ambient; intensity: 0.9"></a-entity>\n        <a-entity light="type: directional; intensity: 0.9" position="0.5 1 0.5"></a-entity>\n      ';
+      fallbackLights.setAttribute('visible', 'false');
+      scene.appendChild(fallbackLights);
+
+      var btn = document.getElementById('toggle-fallback');
+      btn && btn.addEventListener('click', function(){
+        var isVisible = fallback.getAttribute('visible') === true || fallback.getAttribute('visible') === 'true';
+        var next = !isVisible;
+        fallback.setAttribute('visible', String(next));
+        fallbackLights.setAttribute('visible', String(next));
+        btn.textContent = next ? 'اخفاء الوضع بدون ماركر' : 'اظهار بدون ماركر';
+      });
+    })();
+  </script>
+  <script>
+    (function(){
+      var markerHiro = document.getElementById('marker-hiro');
+      var markerAgenda = document.getElementById('marker-agenda');
+      var statusEl = document.getElementById('status');
+      var visible = { hiro: false, agenda: false };
+      function update(){
+        var list = [];
+        if (visible.hiro) list.push('Hiro');
+        if (visible.agenda) list.push('Agenda');
+        statusEl.textContent = 'Markers (Hiro/Agenda): ' + (list.length ? list.join(', ') + ' ✅' : 'none');
+      }
+      if (markerHiro) {
+        markerHiro.addEventListener('markerFound', function(){ visible.hiro = true; update(); });
+        markerHiro.addEventListener('markerLost', function(){ visible.hiro = false; update(); });
+      }
+      if (markerAgenda) {
+        markerAgenda.addEventListener('markerFound', function(){ visible.agenda = true; update(); });
+        markerAgenda.addEventListener('markerLost', function(){ visible.agenda = false; update(); });
+      }
+      update();
+    })();
+  </script>
+  <div class="sketchfab-embed-wrapper"> <iframe title="Arab Man" frameborder="0" allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true" allow="autoplay; fullscreen; xr-spatial-tracking" xr-spatial-tracking execution-while-out-of-viewport execution-while-not-rendered web-share src="https://sketchfab.com/models/2fefb135a3154b48942113f4b655d4a7/embed"> </iframe> <p style="font-size: 13px; font-weight: normal; margin: 5px; color: #4A4A4A;"> <a href="https://sketchfab.com/3d-models/arab-man-2fefb135a3154b48942113f4b655d4a7?utm_medium=embed&utm_campaign=share-popup&utm_content=2fefb135a3154b48942113f4b655d4a7" target="_blank" rel="nofollow" style="font-weight: bold; color: #1CAAD9;"> Arab Man </a> by <a href="https://sketchfab.com/gkarts?utm_medium=embed&utm_campaign=share-popup&utm_content=2fefb135a3154b48942113f4b655d4a7" target="_blank" rel="nofollow" style="font-weight: bold; color: #1CAAD9;"> GK Arts </a> on <a href="https://sketchfab.com?utm_medium=embed&utm_campaign=share-popup&utm_content=2fefb135a3154b48942113f4b655d4a7" target="_blank" rel="nofollow" style="font-weight: bold; color: #1CAAD9;">Sketchfab</a></p></div>
+</body>
+</html>

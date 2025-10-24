@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>إرث السعودية - مشروع التراث التفاعلي</title>
+  <link rel="stylesheet" href="./style.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">    
+    <nav class="navbar navbar-expand-lg navbar-light">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="#home">
+          <img src="./public/assets/location.png" alt="logo" width="50" height="50" id="logo">
+          إرث </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link active" href="#home">الرئيسية</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle"  id="regionsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                المناطق
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="regionsDropdown">
+                <li><a class="dropdown-item" href="#central">المنطقة الوسطى</a></li>
+                <li><a class="dropdown-item" href="#western">المنطقة الغربية</a></li>
+                <li><a class="dropdown-item" href="#eastern">المنطقة الشرقية</a></li>
+                <li><a class="dropdown-item" href="#northern">المنطقة الشمالية</a></li>
+                <li><a class="dropdown-item" href="#southern">المنطقة الجنوبية</a></li>
+              </ul>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle"  id="regionsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                الخدمات
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="regionsDropdown">
+                <li><a class="dropdown-item" href="./src/VR/index.html"> الواقع الافتراضي</a></li>
+                <li><a class="dropdown-item" href="./src/AR/index.html"> الواقع المعزز</a></li>
+                <li><a class="dropdown-item" href="./src/Chat/chat.html"> المساعد الذكي</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="search-bar">
+            <input type="text" placeholder="ابحث عن تجربة..." class="search-input">
+            <i class="fas fa-search"></i>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h2 class="hero-title">إرث السعودية</h2>
+        <p class="hero-subtitle">مشروع التراث التفاعلي</p>
+        <p class="hero-description">
+          منصة تفاعلية شاملة لاستكشاف التراث السعودي عبر المناطق الخمس باستخدام أحدث تقنيات الواقع الافتراضي والمعزز
+        </p>
+        
+        
+        <div class="auth">
+          <a href="#" class="auth-btn">انشاء حساب</a>
+          <a href="#" class="auth-btn">تسجيل الدخول</a>
+        </div>
+        
+      </div>
+      
+      <div class="hero-media">
+        <div class="media-player">
+          <div class="heritage-badge">تراث أصيل</div>
+        </div>
+        
+        <div class="region-filters">
+          <div class="region-dot central" data-region="central">
+            <span>الوسطى</span>
+          </div>
+          <div class="region-dot western" data-region="western">
+            <span>الغربية</span>
+          </div>
+          <div class="region-dot eastern" data-region="eastern">
+            <span>الشرقية</span>
+          </div>
+          <div class="region-dot northern" data-region="northern">
+            <span>الشمالية</span>
+          </div>
+          <div class="region-dot southern" data-region="southern">
+            <span>الجنوبية</span>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="container">
+      <div class="feature-cards">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <h3>فريق متخصص</h3>
+          <p>خبرة وشغف</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-robot"></i>
+          </div>
+          <h3>مساعد ذكي</h3>
+          <p>إجابات فورية</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-vr-cardboard"></i>
+          </div>
+          <h3>VR/AR</h3>
+          <p>تجربة غامرة</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-map-marker-alt"></i>
+          </div>
+          <h3>5 مناطق</h3>
+          <p>تراث متنوع</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Regions Section -->
+  <section class="regions" id="regions">
+    <div class="container">
+      <h2 class="section-title">تراث المناطق السعودية</h2>
+      <p class="section-subtitle">مناطق المملكة</p>
+      <p class="section-description">
+        اكتشف التنوع الثقافي والتراثي الغني في مناطق المملكة العربية السعودية الخمس
+      </p>
+      
+      <div class="regions-grid">
+        <div class="region-card" data-region="southern">
+          <div class="region-image">
+            <img src="./public/assets/At-Turaif_District_of_Diriyah,_Saudi_Arabia.jpg" alt="المنطقة الجنوبية">
+          </div>
+          <div class="region-Content">
+            <h3>المنطقة الجنوبية</h3>
+            <p>عسير، جازان</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Central Region Detail -->
+  <section class="region-detail" id="central">
+    <div class="container">
+      <div class="detail-card">
+        <div class="detail-header">
+          <i class="fas fa-map-marker-alt"></i>
+          <h2>المنطقة الوسطى</h2>
+        </div>
+        <p class="detail-description">
+          قلب المملكة ومهد الحضارة السعودية، تشمل العاصمة الرياض ومناطق نجد التاريخية
+        </p>
+        
+        <div class="category-tabs">
+          <button class="tab-btn active" data-category="heritage-food">
+            <i class="fas fa-utensils"></i>
+            الأكل التراثي
+          </button>
+          <button class="tab-btn" data-category="heritage-fashion">
+            <i class="fas fa-tshirt"></i>
+            الأزياء التراثية
+          </button>
+          <!-- <button class="tab-btn" data-category="intangible-heritage">
+            <i class="fas fa-music"></i>
+            التراث غير المادي
+          </button>
+          <button class="tab-btn" data-category="saudi-architecture">
+            <i class="fas fa-building"></i>
+            العمارة السعودية
+          </button>
+          <button class="tab-btn" data-category="heritage-places">
+            <i class="fas fa-camera"></i>
+            الأماكن التراثية
+          </button> -->
+        </div>
+        
+        <div class="tab-content">
+          <div class="content-section active" id="heritage-food">
+            <h3>الأكل التراثي</h3>
+            <div class="content-grid">
+              <div class="content-card">
+                <div class="card-image">
+                  <img src="./public/assets/top-view-rice-with-carrot-cooked-with-lamb-served-with-yogurt-salad.jpg" alt="الكبسة">
+                </div>
+                <h4>الكبسة</h4>
+                <p>الطبق الشعبي الأشهر في المملكة</p>
+                <button class="view-btn">
+                  <i class="fas fa-eye"></i>
+                  عرض التفاصيل
+                </button>
+              </div>
+              <div class="content-card">
+                <div class="card-image">
+                  <img src="./public/assets/close-up-rice-with-carrots-garnished-with-lamb-pieces-served-with-pickles-yogurt.jpg" alt="المندي">
+                </div>
+                <h4>المندي</h4>
+                <p>لحم مطبوخ على الفحم مع الأرز</p>
+                <button class="view-btn">
+                  <i class="fas fa-eye"></i>
+                  عرض التفاصيل
+                </button>
+              </div>
+              <div class="content-card">
+                <div class="card-image">
+                  <img src="./public/assets/close-up-dovga-herbs-soup-place-traditional-carpet.jpg" alt="الجريش">
+                </div>
+                <h4>الجريش</h4>
+                <p>طبق تراثي من القمح المجروش</p>
+                <button class="view-btn">
+                  <i class="fas fa-eye"></i>
+                  عرض التفاصيل
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="content-section" id="heritage-fashion">
+            <h3>الأزياء التراثية</h3>
+            <div class="content-grid">
+              <div class="content-card">
+                <div class="card-image">
+                  <img src="./public/assets/arab-traditional-robe-with-thumb-up.jpg" alt="الثوب السعودي">
+                </div>
+                <h4>الثوب السعودي</h4>
+                <p>الزي التراثي للرجال</p>
+                <button class="view-btn">
+                  <i class="fas fa-eye"></i>
+                  عرض التفاصيل
+                </button>
+              </div>
+              <div class="content-card">
+                <div class="card-image">
+                  <img src="./public/assets/arab-traditional-robe-with-thumb-up.jpg" alt="المشلح">
+                </div>
+                <h4>المشلح</h4>
+                <p>العباءة التراثية المزخرفة</p>
+                <button class="view-btn">
+                  <i class="fas fa-eye"></i>
+                  عرض التفاصيل
+                </button>
+              </div>
+              <div class="content-card">
+                <div class="card-image">
+                  <img src="./public/assets/arab-traditional-robe-with-thumb-up.jpg" alt="الشماغ والعترة">
+                </div>
+                <h4>الشماغ والعترة</h4>
+                <p>غطاء الرأس التراثي</p>
+                <button class="view-btn">
+                  <i class="fas fa-eye"></i>
+                  عرض التفاصيل
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="content-section" id="intangible-heritage">
+            <h3>التراث غير المادي</h3>
+            <p class="coming-soon">محتوى هذا القسم قيد التطوير</p>
+            <button class="coming-soon-btn">قريباً</button>
+          </div>
+          
+
+          <div class="content-section" id="heritage-places">
+            <h3>الأماكن التراثية</h3>
+            <p class="coming-soon">محتوى هذا القسم قيد التطوير</p>
+            <button class="coming-soon-btn">قريباً</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VR/AR Experiences Section -->
+  <section class="experiences">
+    <div class="container">
+      <h2 class="section-title">الخدمات</h2>
+      <p class="section-description">
+        اختر من مجموعة متنوعة من التجارب التفاعلية للتراث السعودي
+      </p>
+      
+
+      
+      <div class="experience-tabs">
+        <button class="exp-tab active" data-type="vr">
+          الواقع الافتراضي 
+        </button>
+        <button class="exp-tab" data-type="ar">
+          <i class="fas fa-cube"></i>
+          الواقع المعزز
+        </button>
+      </div>
+      
+      <div class="experience-content">
+        <div class="experience-grid active" id="vr-experiences">
+          <div class="experience-card">
+            <div class="exp-image">
+              <img src="./public/assets/At-Turaif_District_of_Diriyah,_Saudi_Arabia.jpg" alt="جولة افتراضية في مسجد المربع">
+              <span class="vr-badge">VR</span>
+            </div>
+            <h4>جولة افتراضية في مسجد المربع</h4>
+            <p>استكشف القصر التاريخي في الرياض بتقنية الواقع الافتراضي</p>
+            <div class="exp-meta">
+              <div class="exp-actions">
+                <button class="exp-btn"><i class="fas fa-eye"></i></button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="experience-card">
+            <div class="exp-image">
+              <img src="./public/assets/Masmak_castle.jpg" alt="قصر الحكم التاريخي">
+              <span class="vr-badge">VR</span>
+            </div>
+            <h4>قصر الحكم التاريخي</h4>
+            <p>تجول في أروقة قصر الحكم واكتشف تاريخه العريق</p>
+            <div class="exp-meta">
+              <div class="exp-actions">
+                <button class="exp-btn"><i class="fas fa-eye"></i></button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="experience-card">
+            <div class="exp-image">
+              <img src="./public/assets/Old_Jeddah_(Al_Balad),_Saudi_Arabia_in_November_2022.jpg" alt="سوق الزل التراثي">
+              <span class="vr-badge">VR</span>
+            </div>
+            <h4>سوق الزل التراثي</h4>
+            <p>عش تجربة التسوق في الأسواق التراثية القديمة</p>
+            <div class="exp-meta">
+              <div class="exp-actions">
+                <button class="exp-btn"><i class="fas fa-eye"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="experience-grid" id="ar-experiences">
+          <p class="coming-soon">تجارب الواقع المعزز قيد التطوير</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 إرث السعودية - مشروع التراث التفاعلي. جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+  <script src="./script.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8"/>
+  <title>خريطة الأماكن التراثية</title>
+  <style>
+    #map
+    {
+      height:100vh;width:100%
+    }
+    body,html{
+      margin:0;height:100%
+    }
+    .nav-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #28a745, #20c997);
+      color: white;
+      padding: 15px 20px;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      border-bottom: 3px solid rgba(255,255,255,0.2);
+    }
+    .map-container {
+      /* margin-top: 60px; */
+      height: calc(100vh - 60px);
+    }
+    .nav-bar img{
+      border-radius: 50%;
+      cursor: pointer;
+      margin-left: 10px;
+      transition: transform 0.3s ease;
+      border: 3px solid rgba(255,255,255,0.3);
+    }
+    .nav-bar img:hover {
+      transform: scale(1.1);
+      border-color: rgba(255,255,255,0.6);
+    }
+    .nav-bar h3 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+  </style>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+</head>
+<body>
+  <div class="nav-bar">
+    <img src="../../public/assets/Minimal house symbol real estate mortgage loan concept 3d vector icon cartoon minimal style _ Premium Vector.jpg" width="50" height="50" alt="logo" id="logo">
+    <h3>🗺️ خريطة الأماكن التراثية</h3>
+    <div></div>
+  </div>
+  <div class="map-container">
+    <div id="map"></div>
+  </div>
+  <script>
+
+    // نفس أماكن صفحة الـ VR
+    const places = [
+      { name: 'قلعة زعبل', lat: 29.99276941021842, lng: 40.20212649395074 },
+      { name: 'الأخدود',  lat: 17.47625596210469, lng: 44.17545112773347 },
+      { name: 'المصمك',  lat: 24.63091234491679, lng: 46.71293613196419 },
+      { name: 'جدة البلد', lat: 21.48485297791158, lng: 39.18753589130206 },
+      { name: 'تاروت',   lat: 26.56971143690187, lng: 50.06573332952075 }
+    ];
+
+    function initMapLeaflet(){
+      const defaultCenter = [23.885, 45.079]; // the center of saudi arabia
+      const map = L.map('map', {
+        zoomControl: false
+      }).setView(defaultCenter, 6);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+
+      const markers = places.map(p => {
+        const popupHtml = `
+          <div style="min-width:200px; text-align: center; padding: 10px;">
+            <h4 style="margin: 0 0 10px 0; color: #2d4a22;">${p.name}</h4>
+            <button onclick="window.open('../VR/index.html')" 
+                    style="background: #2d4a22; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; width: 100%;">
+              🥽 فتح المشهد VR
+            </button>
+          </div>
+        `;
+        return L.marker([p.lat, p.lng]).addTo(map).bindPopup(popupHtml);
+      });
+
+      if (markers.length > 0) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds(), { padding: [30, 30] });
+      }
+    }
+
+    // إضافة وظيفة للوجو
+    document.getElementById("logo").addEventListener("click", function () {
+      window.location.href = "../../index.html";
+    });
+  </script>
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+    onload="initMapLeaflet()"
+  ></script>
+</body>
+</html>
